@@ -10,8 +10,9 @@
 <p class="instructions"><b>Try it with Meera.</b> Choose a question from the owner review or type your own, then select “I need a person”. Take over at the branch desk and send a reply. Both views show the same conversation. Reloading starts a fresh demo.</p><section class="review-panel" aria-labelledby="reviewTitle">
   <div class="row"><h2 id="reviewTitle">Reply review</h2><span id="reviewCount"></span></div>
   <p>Ask a question, then choose <strong>Edit reply</strong> below the assistant’s answer. Use test questions without customer details.</p>
-  <label class="preview-toggle"><input id="previewEdits" type="checkbox"> Show suggested wording in this demo</label>
+  <label class="preview-toggle"><input id="previewEdits" type="checkbox"> Preview suggested replies and new FAQs</label>
   <div class="review-actions">
+    <button id="addFaq" class="primary">Add question and answer</button>
     <button id="exportDrafts">Download feedback file</button>
     <label>Open feedback file <input id="importDrafts" type="file" accept=".json,application/json"></label>
     <a href="https://github.com/FaisalRISE/CurrencyMantra/issues" target="_blank" rel="noopener noreferrer">View submitted GitHub feedback</a>
@@ -23,8 +24,10 @@
   <form method="dialog" class="review-form">
     <h2 id="editorTitle">Edit reply</h2>
     <strong id="reviewQuestion"></strong>
+    <label id="newQuestionLabel" for="newQuestion" hidden>Customer question</label>
+    <input id="newQuestion" maxlength="500" hidden>
     <p id="originalReply" class="original-reply"></p>
-    <label for="proposedReply">Suggested reply</label>
+    <label id="proposedReplyLabel" for="proposedReply">Suggested reply</label>
     <textarea id="proposedReply" rows="5" maxlength="1400"></textarea>
     <label for="reviewNote">Why change it? <span class="muted">(optional)</span></label>
     <textarea id="reviewNote" rows="2" maxlength="500"></textarea>
@@ -196,6 +199,11 @@ function answerQuestion(t,message) {
   const byId=id=>rules.find(rule=>rule.id===id);
   const urgent=rules.find(rule=>urgentIds.has(rule.id)&&rule.pattern.test(s));
   if(urgent) return applyRule(t,urgent,s);
+  if($('previewEdits').checked && suggestions[newFaqKey(s)]){
+    t.replyRoute='new-faq';
+    t.unclear=false;
+    return 'Enable the preview to see the answer to this new FAQ.';
+  }
   const bareDocs=/^(?:what |which )?(?:documents?|papers?|kagaz)(?: (?:do i need|should i bring|required))?$/.test(s);
   if(bareDocs && (t.topic==='sell'||t.topic==='visitor'||t.topic==='sellDocs'))return applyRule(t,byId('sellDocs'),s);
   if(bareDocs && t.group===2)return applyRule(t,byId('newCard'),s);
@@ -218,7 +226,7 @@ function answerQuestion(t,message) {
 function privateText(raw){return /\b[A-Z]{5}\d{4}[A-Z]\b/i.test(raw)||/\b(?:\d[ -]?){13,19}\b/.test(raw)||/\b(?:otp|cvv|pin|passport|account number)\s*(?:is|:|no\.?|number)?\s*[A-Z]?\d{3,}/i.test(raw)}
 function recordReply(thread,question,answer){
   thread.messages.push(['Assistant',answer,{
-    route:thread.replyRoute||'follow-up', variant:thread.replyVariant!==false, question, original:answer
+    route:thread.replyRoute||'follow-up', variant:thread.replyVariant!==false, question, original:thread.replyRoute==='new-faq'?'':answer
   }]);
 }
 function incoming(raw){
@@ -265,9 +273,20 @@ let editing=null;
 function draftKey(reply){
   return reply.route+'::'+(reply.variant?clean(reply.question):'');
 }
+function newFaqKey(question){return draftKey({route:'new-faq',variant:true,question})}
+function questionAlreadyInDemo(question){
+  const normalized=clean(question);
+  return exact.has(normalized)||/^(?:[1-6]|hi|hello|hey|namaste|menu|start|hola|unsubscribe|end chat)$/.test(normalized);
+}
 function openReplyEditor(reply){
   editing=reply;
   const previous=suggestions[draftKey(reply)];
+  const adding=reply.route==='new-faq';
+  $('editorTitle').textContent=adding?'Add question and answer':'Edit reply';
+  $('newQuestionLabel').hidden=$('newQuestion').hidden=!adding;
+  $('newQuestion').value=adding?reply.question:'';
+  $('reviewQuestion').hidden=$('originalReply').hidden=adding;
+  $('proposedReplyLabel').textContent=adding?'Answer':'Suggested reply';
   $('reviewQuestion').textContent=reply.question;
   $('originalReply').textContent=reply.original;
   $('proposedReply').value=previous?.proposed||reply.original;
@@ -275,7 +294,7 @@ function openReplyEditor(reply){
   $('removeDraft').hidden=!previous;
   $('editorStatus').textContent='';
   $('replyEditor').showModal();
-  $('proposedReply').focus();
+  (adding?$('newQuestion'):$('proposedReply')).focus();
 }
 function persistSuggestions(){
   try{localStorage.setItem(feedbackKey,JSON.stringify(suggestions));return true}
@@ -290,7 +309,8 @@ function updateReview(){
   for(const item of Object.values(suggestions)){
     const row=document.createElement('article');
     const title=document.createElement('h3');
-    title.textContent=item.question;
+    const adding=item.route==='new-faq';
+    title.textContent=adding?'New FAQ · '+item.question:item.question;
     const preview=document.createElement('p');
     preview.textContent=item.proposed;
     const edit=document.createElement('button');
@@ -300,6 +320,20 @@ function updateReview(){
     share.textContent='Prepare public GitHub issue';
     share.onclick=()=>openIssue(item);
     row.append(title,preview,edit,share);
+    if(adding){
+      const test=document.createElement('button');
+      test.textContent='Try question';
+      test.onclick=()=>{
+        if(threads[client].status!=='bot'){
+          $('reviewNotice').textContent='Choose a conversation marked Bot active to test your new FAQ.';
+          return;
+        }
+        $('previewEdits').checked=true;
+        incoming(item.question);
+        $('clientText').focus();
+      };
+      row.append(test);
+    }
     list.append(row);
   }
 }
@@ -311,8 +345,9 @@ function acceptReviewChanges(){
 }
 function issueText(item){
   const quote=value=>value.replace(/\r?\n/g,'\n> ');
-  return 'FAQ: `'+item.route+'`\n\n**Question**\n> '+quote(item.question)
-    +'\n\n**Current reply**\n> '+quote(item.original)
+  const heading=item.route==='new-faq'?'**New FAQ**':'FAQ: `'+item.route+'`';
+  return heading+'\n\n**Question**\n> '+quote(item.question)
+    +(item.original?'\n\n**Current reply**\n> '+quote(item.original):'')
     +'\n\n**Suggested reply**\n> '+quote(item.proposed)
     +(item.note?'\n\n**Reviewer’s note**\n> '+quote(item.note):'')
     +'\n\nSubmitted from the Currency Mantra review demo.';
@@ -320,21 +355,33 @@ function issueText(item){
 function openIssue(item){
   const body=issueText(item);
   const url=new URL(issueBase);
-  url.searchParams.set('title','FAQ feedback: '+item.question.slice(0,110));
+  url.searchParams.set('title',(item.route==='new-faq'?'New FAQ: ':'FAQ feedback: ')+item.question.slice(0,110));
   url.searchParams.set('body',body);
   $('issueDraft').value=body;
   $('issueLink').href=url.href.length<7500?url.href:issueBase;
   $('issueHelp').textContent=url.href.length<7500?'GitHub opens a draft for you to check and submit.':'Copy the text below into a new GitHub issue. This draft is too long to prefill.';
   $('issueDialog').showModal();
 }
+$('addFaq').onclick=()=>openReplyEditor({route:'new-faq',variant:true,question:'',original:''});
 $('saveDraft').onclick=()=>{
   if(!editing)return;
+  const adding=editing.route==='new-faq';
+  const question=adding?$('newQuestion').value.trim():editing.question;
   const proposed=$('proposedReply').value.trim();
   const note=$('reviewNote').value.trim();
-  if(!proposed){$('editorStatus').textContent='Enter a suggested reply.';return}
-  if(proposed===editing.original){$('editorStatus').textContent='Change the reply before saving a suggestion.';return}
-  if(privateText(proposed)||privateText(note)){$('editorStatus').textContent='Remove personal or account details before saving.';return}
-  suggestions[draftKey(editing)]={...editing,proposed,note};
+  const status=$('editorStatus');
+  if(!clean(question)){status.textContent='Enter the customer’s question.';return}
+  if(!proposed){status.textContent='Enter an answer.';return}
+  if(privateText(question)||privateText(proposed)||privateText(note)){status.textContent='Remove personal or account details before saving.';return}
+  const previousKey=draftKey(editing);
+  const draft={...editing,question,proposed,note};
+  const key=draftKey(draft);
+  if(adding){
+    if(questionAlreadyInDemo(question)){status.textContent='This question is already in the demo. Ask it and use Edit reply.';return}
+    if(key!==previousKey && suggestions[key]){status.textContent='This question already has a draft. Open it from Reply review.';return}
+  }else if(proposed===editing.original){status.textContent='Change the reply before saving a suggestion.';return}
+  if(key!==previousKey)delete suggestions[previousKey];
+  suggestions[key]=draft;
   $('replyEditor').close();
   acceptReviewChanges();
 };
@@ -363,10 +410,10 @@ $('importDrafts').onchange=async()=>{
     if(data.format!=='currency-mantra-reply-review'||data.version!==1||!Array.isArray(data.suggestions)||data.suggestions.length>200)throw new Error();
     const incoming=Object.create(null);
     for(const item of data.suggestions){
-      const known=rules.some(rule=>rule.id===item?.route)||/^(intro|menu|menu-[1-6]|clarification|resume|follow-up)$/.test(item?.route);
+      const known=rules.some(rule=>rule.id===item?.route)||/^(intro|menu|menu-[1-6]|clarification|resume|follow-up|new-faq)$/.test(item?.route);
       const valid=known && typeof item.variant==='boolean' &&
         [item.question,item.original,item.proposed,item.note].every(value=>typeof value==='string' && value.length<=1600) &&
-        item.question.trim() && item.original.trim() && item.proposed.trim() && !privateText(item.question) && !privateText(item.proposed) && !privateText(item.note);
+        clean(item.question) && (item.route==='new-faq' ? item.variant && !item.original && !questionAlreadyInDemo(item.question) : item.original.trim()) && item.proposed.trim() && !privateText(item.question) && !privateText(item.proposed) && !privateText(item.note);
       if(!valid)throw new Error();
       incoming[draftKey(item)]={route:item.route,question:item.question,variant:item.variant,original:item.original,proposed:item.proposed,note:item.note};
     }
