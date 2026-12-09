@@ -1,13 +1,55 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Currency Mantra · Branch desk demo</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:15px/1.5 "Segoe UI",Arial,sans-serif;color:#192f2c;background:#f3f3eb}header{background:#123c36;color:#fffcf4;padding:18px max(3vw,18px);display:flex;justify-content:space-between;align-items:center}header b{letter-spacing:.12em;font-size:14px}main{max-width:1440px;margin:auto;padding:22px 3vw}h1,h2,p{margin:0}h1{font:38px/1.15 Georgia,serif}h2{font-size:19px}small,.muted{color:#53675f}header small{color:#d5e9d7}.title,.row{display:flex;gap:12px;justify-content:space-between;align-items:center}.title{margin-bottom:20px}.layout{display:grid;grid-template-columns:minmax(205px,.8fr) minmax(310px,1.45fr) minmax(286px,1.05fr);gap:12px}.panel{background:#fffef9;border:1px solid #d1dbd2;border-radius:14px;min-width:0;overflow:hidden;display:flex;flex-direction:column}.head{padding:17px;border-bottom:1px solid #d9e1d9}.head p{font-size:13px;margin-top:5px}.customer .head{background:#e4efe6}.scroll{padding:15px;height:330px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}.bubble{padding:9px 12px;border-radius:12px;max-width:90%;background:#edf0ea;align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere}.bubble.mine{align-self:flex-end;background:#dbeddf}.bubble small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.06em;font-weight:bold}.controls{padding:13px;margin-top:auto;border-top:1px solid #d1dbd2}.compose{display:flex;gap:6px;margin-top:8px}button,select,input{font:inherit}button,select{cursor:pointer;border:1px solid #c7d5c9;border-radius:7px;background:#fffef9;color:#204c3b;padding:7px 10px}button.primary{color:white;background:#175a42;border-color:#175a42}button:disabled,input:disabled{opacity:.5;cursor:default}input{border:1px solid #b7cabb;border-radius:7px;padding:9px;width:100%;min-width:0}button.contact{display:block;width:100%;text-align:left;padding:14px;border:0;border-bottom:1px solid #e0e7df;border-radius:0}.contact.active{background:#edf3e7;box-shadow:inset 4px 0 #28714c}.contact span,.contact small{display:block}.contact span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:13px}.status{font-size:11px;font-weight:700;color:#5c6343;letter-spacing:.025em}.quick{display:flex;gap:5px;flex-wrap:wrap}.customer #examples{width:100%;margin:3px 0 8px}.quick button{font-size:12px;padding:4px 7px}.instructions{margin-top:18px;padding:14px 17px;border-left:3px solid #9f7936;background:#fffaf0;font-size:14px}.customer select{width:100%;margin-top:8px}.controls small{display:block}.title button{white-space:nowrap}@media(max-width:920px){.layout{grid-template-columns:170px 1fr}.customer{grid-column:1/-1}.customer .scroll{height:180px}}@media(max-width:600px){.layout{display:flex;flex-direction:column}.scroll{height:220px}.title{align-items:flex-start}h1{font-size:32px}header small{font-size:11px}}
-</style>
-<header><b>CURRENCY MANTRA</b><small>Meeting demo · fictional conversations</small></header>
+[hidden]{display:none!important}.review-panel{background:#fffef9;border:1px solid #d1dbd2;border-radius:14px;padding:18px;margin-top:16px}.review-panel p{margin:8px 0}.review-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:8px}.review-actions a{color:#175a42;font-weight:600}.review-actions input[type=file]{padding:4px;max-width:250px}.preview-toggle{display:flex;gap:8px;align-items:center;margin:12px 0}.preview-toggle input{width:auto}.review-panel article{border-top:1px solid #d1dbd2;margin-top:14px;padding-top:10px}.review-panel article h3{margin:0;font-size:16px}.review-panel article button+button{margin-left:6px}.edit-reply{display:block;font-size:12px;padding:3px 7px;margin-top:7px}.review-form{display:grid;gap:9px}.review-form textarea{width:100%;font:inherit;border:1px solid #b7cabb;border-radius:7px;padding:8px;resize:vertical}.review-form .original-reply{white-space:pre-wrap;padding:10px;background:#edf0ea;border-radius:7px;max-height:130px;overflow:auto}dialog{max-width:min(95vw,680px);width:100%;max-height:90vh;border:1px solid #d1dbd2;border-radius:14px;padding:22px;color:#192f2c;background:#fffef9}dialog::backdrop{background:#12232099}</style>
+<header><b>CURRENCY MANTRA</b><small>Owner review · fictional conversations</small></header>
 <main><div class="title"><div><h1>Andheri West branch desk</h1><p class="muted">Customer questions and staff replies</p></div><button id="reset">Restart demo</button></div>
 <div class="layout"><section class="panel"><div class="head"><h2>Inbox</h2><p id="count"></p></div><div id="list"></div></section>
 <section class="panel"><div class="head"><div class="row"><h2 id="staffName"></h2><strong class="status" id="state"></strong></div><small id="sender"></small></div><div class="scroll" id="staffLog" role="log"></div><div class="controls"><button id="take" class="primary"></button><form id="staffForm" class="compose"><input id="staffText" aria-label="Branch reply" placeholder="Write a branch reply" maxlength="500"><button id="reply">Reply</button></form></div></section>
 <section class="panel customer"><div class="head"><h2>Customer’s view</h2><label for="as"><small>Send a test message as</small></label><select id="as"></select></div><div class="scroll" id="clientLog" role="log"></div><div class="controls"><small id="clientStatus" aria-live="polite"></small><button type="button" id="resume" hidden>Go back to automatic replies</button><label for="examples"><small>Questions from the owner review</small></label><select id="examples"></select><div class="quick" id="quick"></div><form id="clientForm" class="compose"><input id="clientText" aria-label="Test customer question" placeholder="Type a question" maxlength="500"><button class="primary">Send</button></form></div></section></div>
-<p class="instructions"><b>Try it with Meera.</b> Choose a question from the owner review or type your own, then select “I need a person”. Take over at the branch desk and send a reply. Both views show the same conversation. Reloading starts a fresh demo.</p></main>
+<p class="instructions"><b>Try it with Meera.</b> Choose a question from the owner review or type your own, then select “I need a person”. Take over at the branch desk and send a reply. Both views show the same conversation. Reloading starts a fresh demo.</p><section class="review-panel" aria-labelledby="reviewTitle">
+  <div class="row"><h2 id="reviewTitle">Reply review</h2><span id="reviewCount"></span></div>
+  <p>Ask a question, then choose <strong>Edit reply</strong> below the assistant’s answer. Use test questions without customer details.</p>
+  <label class="preview-toggle"><input id="previewEdits" type="checkbox"> Show suggested wording in this demo</label>
+  <div class="review-actions">
+    <button id="exportDrafts">Download feedback file</button>
+    <label>Open feedback file <input id="importDrafts" type="file" accept=".json,application/json"></label>
+    <a href="https://github.com/FaisalRISE/CurrencyMantra/issues" target="_blank" rel="noopener noreferrer">View submitted GitHub feedback</a>
+  </div>
+  <p id="reviewNotice" role="status">Drafts stay in this browser. Send the downloaded file for private review, or submit individual changes on GitHub.</p>
+  <div id="reviewList"></div>
+</section>
+<dialog id="replyEditor" aria-labelledby="editorTitle">
+  <form method="dialog" class="review-form">
+    <h2 id="editorTitle">Edit reply</h2>
+    <strong id="reviewQuestion"></strong>
+    <p id="originalReply" class="original-reply"></p>
+    <label for="proposedReply">Suggested reply</label>
+    <textarea id="proposedReply" rows="5" maxlength="1400"></textarea>
+    <label for="reviewNote">Why change it? <span class="muted">(optional)</span></label>
+    <textarea id="reviewNote" rows="2" maxlength="500"></textarea>
+    <p id="editorStatus" role="status"></p>
+    <div class="review-actions">
+      <button id="saveDraft" type="button" class="primary">Save draft</button>
+      <button id="removeDraft" type="button">Remove draft</button>
+      <button>Close</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="issueDialog" aria-labelledby="issueTitle">
+  <form method="dialog" class="review-form">
+    <h2 id="issueTitle">Share on GitHub</h2>
+    <p><strong>This repository is public.</strong> Only submit feedback intended for public review. For private feedback, close this dialog and download the feedback file.</p>
+    <p id="issueHelp"></p>
+    <label for="issueDraft">Issue text</label>
+    <textarea id="issueDraft" readonly rows="7"></textarea>
+    <div class="review-actions">
+      <a id="issueLink" target="_blank" rel="noopener noreferrer">Open GitHub issue draft</a>
+      <button>Close</button>
+    </div>
+  </form>
+</dialog>
+</main>
 <script>
 const $=id=>document.getElementById(id);
 const hours='Our Andheri West branch is open Monday to Saturday, 10:30 am to 8:30 pm. We are closed on Sundays and bank holidays.';
@@ -17,7 +59,27 @@ const people=['Meera Shah','Kabir Mehta','Ananya Rao'];
 const labels={bot:'Bot active',waiting:'Needs staff',agent:'With branch team',stopped:'Chat ended'};
 let threads,desk,client;
 function seed(){threads=[{status:'bot',messages:[['Customer','Hi, what documents do I need for travel forex?'],['Assistant',docs]]},{status:'waiting',messages:[['Customer','I have a question about my company paperwork.'],['Assistant','Your question is in the branch support queue.']]},{status:'bot',messages:[['Customer','Where is the branch?'],['Assistant',address]]}];desk=0;client=0;$('as').selectedIndex=0;$('clientText').value='';$('staffText').value='';draw()}
-function log(id,messages,customerSide){const log=$(id);log.replaceChildren();for(const [who,body] of messages){let box=document.createElement('div');box.className='bubble'+((who==='Customer')===customerSide?' mine':'');let label=document.createElement('small');label.textContent=who;box.append(label,document.createTextNode(body));log.append(box)}log.scrollTop=log.scrollHeight}
+function log(id,messages,customerSide){
+  const pane=$(id);
+  pane.replaceChildren();
+  for(const [who,body,reply] of messages){
+    const bubble=document.createElement('div');
+    bubble.className='bubble'+((who==='Customer')===customerSide?' mine':'');
+    const label=document.createElement('small');
+    const draft=reply && $('previewEdits').checked && suggestions[draftKey(reply)];
+    label.textContent=who+(draft?' · suggested wording':'');
+    bubble.append(label,document.createTextNode(draft?draft.proposed:body));
+    if(reply && customerSide){
+      const edit=document.createElement('button');
+      edit.className='edit-reply';
+      edit.textContent=suggestions[draftKey(reply)]?'Edit saved draft':'Edit reply';
+      edit.onclick=()=>openReplyEditor(reply);
+      bubble.append(edit);
+    }
+    pane.append(bubble);
+  }
+  pane.scrollTop=pane.scrollHeight;
+}
 function draw(){const t=threads[desk];
 const mode=threads[client].status;
 $('clientStatus').textContent={bot:'Automatic replies are on.',waiting:'Waiting for the branch team. Your messages are visible at the desk.',agent:'The branch team is handling this chat. Automatic replies are paused.',stopped:'Automatic replies ended. Type start to begin again.'}[mode];
@@ -109,6 +171,8 @@ const exact=new Map();
 for(const rule of rules) for(const q of [rule.question,...(questionAliases[rule.id]||[])]) exact.set(clean(q),rule);
 const urgentIds=new Set(['emergency','lost','shared','stop']);
 function applyRule(t,rule,s){
+  t.replyRoute=rule.id;
+  t.replyVariant=typeof rule.answer==='function'||rule.id==='rate';
   t.topic=rule.id;
   t.group=rule.group;
   t.unclear=false;
@@ -120,10 +184,10 @@ function applyRule(t,rule,s){
 function answerQuestion(t,message) {
   const s=clean(message);
   if (/^(hi|hello|hey|namaste|menu|start|hola)$/.test(s)) {
-    t.unclear=false;t.topic='menu';t.group=0;return menu;
+    t.replyRoute='menu';t.unclear=false;t.topic='menu';t.group=0;return menu;
   }
   if (/^[1-6]$/.test(s)) {
-    t.group=Number(s); t.topic='menu';t.unclear=false;
+    t.replyRoute='menu-'+s;t.group=Number(s); t.topic='menu';t.unclear=false;
     if(t.group===6)t.status='waiting';
     return prompts[t.group-1];
   }
@@ -152,19 +216,27 @@ function answerQuestion(t,message) {
   t.unclear=true;return 'Which topic can I help with: currency notes, forex cards, sending money, insurance, or the branch? Type “menu” for options or “agent” to speak to someone.';
 }
 function privateText(raw){return /\b[A-Z]{5}\d{4}[A-Z]\b/i.test(raw)||/\b(?:\d[ -]?){13,19}\b/.test(raw)||/\b(?:otp|cvv|pin|passport|account number)\s*(?:is|:|no\.?|number)?\s*[A-Z]?\d{3,}/i.test(raw)}
+function recordReply(thread,question,answer){
+  thread.messages.push(['Assistant',answer,{
+    route:thread.replyRoute||'follow-up', variant:thread.replyVariant!==false, question, original:answer
+  }]);
+}
 function incoming(raw){
   const msg=raw.trim();
   if(!msg)return;
   const t=threads[client], s=clean(msg);
   const hidden=privateText(msg);
   t.messages.push(['Customer',hidden?'[Private details hidden]':msg]);
-  if(s==='stop'||s==='unsubscribe'||s==='end chat')t.messages.push(['Assistant',applyRule(t,exact.get('stop'),s)]);
-  else if(t.status==='stopped' && s==='start'){t.status='bot';t.messages.push(['Assistant',answerQuestion(t,'start')])}
+  t.replyRoute=null;
+  t.replyVariant=true;
+  const reviewQuestion=hidden?'I sent my passport. Please call me now.':msg;
+  if(s==='stop'||s==='unsubscribe'||s==='end chat')recordReply(t,reviewQuestion,applyRule(t,exact.get('stop'),s));
+  else if(t.status==='stopped' && s==='start'){t.status='bot';recordReply(t,reviewQuestion,answerQuestion(t,'start'))}
   else if(t.status==='bot') {
-    t.messages.push(['Assistant',hidden?applyRule(t,exact.get(clean('I sent my passport. Please call me now.')),s):answerQuestion(t,msg)]);
+    recordReply(t,reviewQuestion,hidden?applyRule(t,exact.get(clean('I sent my passport. Please call me now.')),s):answerQuestion(t,msg));
   } else if(t.status==='waiting'){
     const urgent=rules.find(rule=>['emergency','lost'].includes(rule.id)&&rule.pattern.test(s));
-    if(urgent)t.messages.push(['Assistant',typeof urgent.answer==='function'?urgent.answer(s):urgent.answer]);
+    if(urgent)recordReply(t,reviewQuestion,applyRule(t,urgent,s));
   }
   draw();
 }
@@ -182,6 +254,133 @@ function fillExamples(){
   select.onchange=()=>{if(select.value){$('clientText').value=select.value;select.selectedIndex=0;$('clientText').focus()}};
 }
 fillExamples();
+const feedbackKey='currency-mantra-reply-review-v1';
+const issueBase='https://github.com/FaisalRISE/CurrencyMantra/issues/new';
+let suggestions={};
+try{suggestions=Object.assign(Object.create(null),JSON.parse(localStorage.getItem(feedbackKey)||'{}'))}
+catch{suggestions=Object.create(null)}
+if(!Object.keys(suggestions).length)suggestions=Object.create(null);
+let editing=null;
+
+function draftKey(reply){
+  return reply.route+'::'+(reply.variant?clean(reply.question):'');
+}
+function openReplyEditor(reply){
+  editing=reply;
+  const previous=suggestions[draftKey(reply)];
+  $('reviewQuestion').textContent=reply.question;
+  $('originalReply').textContent=reply.original;
+  $('proposedReply').value=previous?.proposed||reply.original;
+  $('reviewNote').value=previous?.note||'';
+  $('removeDraft').hidden=!previous;
+  $('editorStatus').textContent='';
+  $('replyEditor').showModal();
+  $('proposedReply').focus();
+}
+function persistSuggestions(){
+  try{localStorage.setItem(feedbackKey,JSON.stringify(suggestions));return true}
+  catch{return false}
+}
+function updateReview(){
+  const count=Object.keys(suggestions).length;
+  $('reviewCount').textContent=count?count+(count===1?' draft':' drafts')+' in this browser':'No reply edits saved yet';
+  $('exportDrafts').disabled=!count;
+  const list=$('reviewList');
+  list.replaceChildren();
+  for(const item of Object.values(suggestions)){
+    const row=document.createElement('article');
+    const title=document.createElement('h3');
+    title.textContent=item.question;
+    const preview=document.createElement('p');
+    preview.textContent=item.proposed;
+    const edit=document.createElement('button');
+    edit.textContent='Open draft';
+    edit.onclick=()=>openReplyEditor(item);
+    const share=document.createElement('button');
+    share.textContent='Prepare public GitHub issue';
+    share.onclick=()=>openIssue(item);
+    row.append(title,preview,edit,share);
+    list.append(row);
+  }
+}
+function acceptReviewChanges(){
+  const saved=persistSuggestions();
+  updateReview();
+  $('reviewNotice').textContent=saved?'Drafts saved in this browser. Export a file to share privately.':'This browser blocked local storage. Export your drafts before closing the page.';
+  draw();
+}
+function issueText(item){
+  const quote=value=>value.replace(/\r?\n/g,'\n> ');
+  return 'FAQ: `'+item.route+'`\n\n**Question**\n> '+quote(item.question)
+    +'\n\n**Current reply**\n> '+quote(item.original)
+    +'\n\n**Suggested reply**\n> '+quote(item.proposed)
+    +(item.note?'\n\n**Reviewer’s note**\n> '+quote(item.note):'')
+    +'\n\nSubmitted from the Currency Mantra review demo.';
+}
+function openIssue(item){
+  const body=issueText(item);
+  const url=new URL(issueBase);
+  url.searchParams.set('title','FAQ feedback: '+item.question.slice(0,110));
+  url.searchParams.set('body',body);
+  $('issueDraft').value=body;
+  $('issueLink').href=url.href.length<7500?url.href:issueBase;
+  $('issueHelp').textContent=url.href.length<7500?'GitHub opens a draft for you to check and submit.':'Copy the text below into a new GitHub issue. This draft is too long to prefill.';
+  $('issueDialog').showModal();
+}
+$('saveDraft').onclick=()=>{
+  if(!editing)return;
+  const proposed=$('proposedReply').value.trim();
+  const note=$('reviewNote').value.trim();
+  if(!proposed){$('editorStatus').textContent='Enter a suggested reply.';return}
+  if(proposed===editing.original){$('editorStatus').textContent='Change the reply before saving a suggestion.';return}
+  if(privateText(proposed)||privateText(note)){$('editorStatus').textContent='Remove personal or account details before saving.';return}
+  suggestions[draftKey(editing)]={...editing,proposed,note};
+  $('replyEditor').close();
+  acceptReviewChanges();
+};
+$('removeDraft').onclick=()=>{
+  delete suggestions[draftKey(editing)];
+  $('replyEditor').close();
+  acceptReviewChanges();
+};
+$('exportDrafts').onclick=()=>{
+  const blob=new Blob([JSON.stringify({format:'currency-mantra-reply-review',version:1,suggestions:Object.values(suggestions)},null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+  link.href=url;
+  link.download='currency-mantra-feedback.json';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+$('importDrafts').onchange=async()=>{
+  const input=$('importDrafts');
+  const file=input.files[0];
+  input.value='';
+  if(!file)return;
+  try{
+    if(file.size>500000)throw new Error();
+    const data=JSON.parse(await file.text());
+    if(data.format!=='currency-mantra-reply-review'||data.version!==1||!Array.isArray(data.suggestions)||data.suggestions.length>200)throw new Error();
+    const incoming=Object.create(null);
+    for(const item of data.suggestions){
+      const known=rules.some(rule=>rule.id===item?.route)||/^(intro|menu|menu-[1-6]|clarification|resume|follow-up)$/.test(item?.route);
+      const valid=known && typeof item.variant==='boolean' &&
+        [item.question,item.original,item.proposed,item.note].every(value=>typeof value==='string' && value.length<=1600) &&
+        item.question.trim() && item.original.trim() && item.proposed.trim() && !privateText(item.question) && !privateText(item.proposed) && !privateText(item.note);
+      if(!valid)throw new Error();
+      incoming[draftKey(item)]={route:item.route,question:item.question,variant:item.variant,original:item.original,proposed:item.proposed,note:item.note};
+    }
+    let added=0;
+    for(const [id,item] of Object.entries(incoming)){if(!Object.hasOwn(suggestions,id)){suggestions[id]=item;added++}}
+    const saved=persistSuggestions();
+    updateReview();
+    $('reviewNotice').textContent=added+' imported. '+(Object.keys(incoming).length-added)+' already had a local draft. '+(saved?'':'Export your drafts before closing this page.');
+    draw();
+  }catch{$('reviewNotice').textContent='Choose a valid Currency Mantra feedback file.'}
+};
+$('previewEdits').onchange=draw;
+updateReview();
+
 $('resume').onclick=()=>{
   if(threads[client].status!=='waiting') return;
   threads[client].status='bot';
